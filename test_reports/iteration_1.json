@@ -1,0 +1,31 @@
+{
+  "summary": "CAMCO first-finish smoke test PASSED end-to-end. Auth (register/login/me/401), all CRUD (tasks/reminders/habits/notes/memory), chat SSE with Gemini 3 Flash (coherent reply + valid ```camco``` action block containing add_reminder + add_task), data isolation between users, and full frontend flow (login -> dashboard -> chat reply visible -> memory drawer add) all work as specified.",
+  "tested_scope": ["backend", "frontend", "auth", "integration"],
+  "passed": [
+    "GET /api/health returns ok",
+    "POST /api/auth/register creates new user with token",
+    "POST /api/auth/login returns {id,email,name,token} and sets access_token cookie",
+    "GET /api/auth/me works with Bearer token",
+    "401 returned for /api/tasks, /api/memory, /api/chat/history, /api/auth/me without token",
+    "Tasks CRUD: POST/GET/PATCH(done)/DELETE all 200 with correct user_id scoping",
+    "Reminders CRUD: POST/GET(sorted)/DELETE",
+    "Habits: POST + POST /tick + DELETE",
+    "Notes: POST + DELETE",
+    "Memory: POST + GET + drawer add via UI",
+    "POST /api/chat/stream returns SSE 'data: {json}' with delta chunks and terminating {done:true}",
+    "Gemini 3 Flash produced coherent short reply for 'Say hello in one short sentence.'",
+    "Action-block prompt produced valid ```camco``` fenced JSON with add_reminder + add_task",
+    "Data isolation: second user (test1) sees empty tasks/memory despite user1 having items",
+    "Frontend /login has data-testids login-email/login-password/login-submit and logs in successfully",
+    "Dashboard renders all required data-testids: orb-main, clock-widget, info-widgets, conversation, input-bar, chat-input, send-button, mic-button, wake-word-toggle, open-memory, logout-btn",
+    "Sending chat from input-bar displays streamed assistant reply in conversation area",
+    "Memory drawer opens; adding memory-key + memory-value + memory-add persists and lists it"
+  ],
+  "failed": [],
+  "action_items": [
+    "Optional: Gemini sometimes returns past-year ISO dates (e.g. 2023-10-27) instead of computing 'tomorrow' from current date. Consider adding current date to system prompt so actions have accurate remind_at/due_at. Not a blocker."
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true
+}
